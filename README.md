@@ -9,12 +9,12 @@ It is inspired by: Valente, Terra, "[A dependency constraint language to manage 
 ### Create "Modules"
 
 ```Smalltalk
-gui := DCLModule new
+gui := DCLModuleOnName new
   name: 'gui' ;
   description: '.*\.gui'; "match entities with name ending in '.gui'"
   model: <a-moose-model> ;
   yourself.
-draw := DCLModule new
+draw := DCLModuleOnName new
   name: 'draw' ;
   description: '.*\.draw'; "match entities with name ending in '.draw'"
   model: <a-moose-model> ;
@@ -22,7 +22,7 @@ draw := DCLModule new
 ```
 
 One can get the members of a module with the getter: `memberEntities`.
-This list is cached, in case of errors, the cache can be reseted (to force recomputing the member list) with `resetCache`.
+This list is cached; to force recomputing it (for example after changing the model), reset the cache with `resetCaches`.
 
 ### Define constraints
 
@@ -34,15 +34,17 @@ constraint := gui canOnly depend: draw.
 ```Smalltalk
 violations := constraint check.
 ```
-This returns the list of dependencies that violate the constraint.
+This returns the violations of the constraint (`FamixCBViolation`), one per dependency that violates it: `violatingEntity` answers that dependency (a Famix association).
 
 ## Dependency Constraint Language
 
 Possible "modules" are:
-- `DCLModuleExplicit` -- A DCLModule created with an explicit list of member entities  (with setter: `memberEntities:`)
-- `DCLModuleOnName` -- A DCLModule where member entities are computed from a regexp on their name (setter: `description:`)
-- `DCLModuleOnMooseName` -- A DCLModuleOnName where member entities are computed from a regexp on their fully qualified name (aka mooseName)
-- `DCLModuleOnPackageName` -- A DCLModuleOnName where member entities are computed from a regexp on the name of their parent packages
+- `DCLModuleExplicit` -- A module created with an explicit list of member entities (setter: `memberEntities:`)
+- `DCLModuleOnName` -- A module where member entities are computed from a regexp on their name (setter: `description:`)
+- `DCLModuleOnMooseName` -- A module where member entities are computed from a regexp on their fully qualified name (aka mooseName, setter: `description:`)
+
+The last two are subclasses of `DCLModuleOnRegexp`, which also accepts a second regexp with `exclude:`: the entities it matches are removed from the module.
+There is no module on package names: to make one, select the entities of the packages and give them to a `DCLModuleExplicit`.
 
 Possible constraints are:
 - `moduleA cannot <a-dependence> moduleB` -- moduleA cannot depend on moduleB
@@ -51,8 +53,8 @@ Possible constraints are:
 - `moduleA onlyCan <a-dependence> moduleB` -- moduleA only, can depend on moduleB (apart from self dependencies in moduleB)
 
 Possible dependencies are:
-- `dependence:` -- looks for any dependency (`FamixTAssociation`) from a memberEntity in moduleA to a memberEntity in moduleB
-- `access:` -- looks for accesses in moduleA to variables (attributes, parameters,...) of moduleB (`FamixTAccesse`)
+- `depend:` -- looks for any dependency (`FamixTAssociation`) from a memberEntity in moduleA to a memberEntity in moduleB
+- `access:` -- looks for accesses in moduleA to variables (attributes, parameters,...) of moduleB (`FamixTAccess`)
 - `invoke:` -- looks for invocations from moduleA methods to methods in moduleB (`FamixTInvocation`)
 - `reference:` -- looks for references in moduleA to class name of moduleB (`FamixTReference`)
 - `inherit:` -- looks for sub-classes in moduleA inheriting from super-classes in moduleB (`FamixTInheritance`)
