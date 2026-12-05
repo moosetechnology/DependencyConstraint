@@ -1,8 +1,18 @@
 "
-A DCLModule where member entities are computed from a regexp
-The regexp is stored in the `description` of the module
+I am a module whose member entities are the entities of my model whose string (given by my subclasses, `#matchedStringOf:`) matches a regular expression, and does not match an optional second one.
 
-Use `exclude:` with a second regular expression to remove the entities it matches from the module.
+## Collaborators & Context
+- `DCLModuleOnName` (simple names) and `DCLModuleOnMooseName` (fully qualified mooseNames): what is matched.
+- My model must answer `#entities`: all of them are matched, whatever their kind (packages, classes, methods, attributes...).
+
+## Assumptions & Invariants
+- The regular expression is my `#description`; `#description:` and `#exclude:` compile their expression and forget the members computed before.
+- I am fully specified with a model and a description.
+- The expression must match the whole string (`matches:`), not a part of it.
+
+## Main API
+- `DCLModuleOnMooseName new name: 'UI'; model: aMooseModel; description: 'MyApp-UI.*'; exclude: '.*Test.*'; yourself`
+
 "
 Class {
 	#name : 'DCLModuleOnRegexp',

@@ -1,5 +1,17 @@
 "
-A DCLModule created with an explicit list of member entities  (setter: `memberEntities:`)
+I am a module whose member entities are given as a collection (`#memberEntities:`), not computed.
+
+## Collaborators & Context
+- `DCLAbstractModule`: the constraints and the tagging I inherit.
+
+## Assumptions & Invariants
+- My members are fully specified as soon as they are given; my model defaults to the Moose model of any member.
+- Changing the model (`#model:`) keeps my members: they are not computed, so they are not forgotten.
+- Until members are given, I am not fully specified and have none (an empty group).
+
+## Main API
+- `DCLModuleExplicit new name: 'UI'; memberEntities: aCollectionOfEntities; yourself`
+
 "
 Class {
 	#name : 'DCLModuleExplicit',
