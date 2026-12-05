@@ -51,6 +51,14 @@ Possible constraints are:
 - `moduleA must <a-dependence> moduleB` -- moduleA must have dependence(s) on moduleB
 - `moduleA canOnly <a-dependence> moduleB` -- moduleA can only depend on moduleB (apart from self dependencies in moduleA)
 - `moduleA onlyCan <a-dependence> moduleB` -- moduleA only, can depend on moduleB (apart from self dependencies in moduleB)
+- `DCLLayerConstraint layers: { moduleA. moduleB. moduleC }` -- layers, top first: dependencies may only go down the list (a module may depend on the modules after it, never on those before it). Dependencies within a layer, or to entities in no layer, are not constrained. With `strictLayer: true` (false by default), a module may only depend on the module just after it. The dependency is given with `association:` and a Famix trait (`FamixTAssociation` for any dependency, `FamixTReference`, `FamixTInvocation`...):
+
+```Smalltalk
+constraint := (DCLLayerConstraint layers: { gui. draw. model })
+  association: FamixTAssociation ;
+  strictLayer: true ;
+  yourself.
+```
 
 Possible dependencies are:
 - `depend:` -- looks for any dependency (`FamixTAssociation`) from a memberEntity in moduleA to a memberEntity in moduleB
