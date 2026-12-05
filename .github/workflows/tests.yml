@@ -10,4 +10,4 @@ jobs:
     uses: moosetechnology/.github/.github/workflows/run-tests.yml@main
     secrets: inherit
     with:
-      pharo-versions: '["Pharo64-14"]'
+      pharo-versions: '[\"Pharo64-14\"]'  # escaped: the shared workflow pastes it into a double-quoted bash string
