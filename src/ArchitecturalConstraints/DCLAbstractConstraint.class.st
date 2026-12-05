@@ -136,8 +136,7 @@ DCLAbstractConstraint >> invoke: aDCLModule [
 
 { #category : 'testing' }
 DCLAbstractConstraint >> isFullySpecified [ 
-| a |
-a isNil.
+
 	^ (moduleA notNil) and:
 		[ moduleA isFullySpecified and: 
 		[ moduleB isNotNil and:
