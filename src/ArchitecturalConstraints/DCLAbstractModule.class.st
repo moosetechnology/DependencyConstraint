@@ -1,11 +1,22 @@
 "
-I represent an architectural module
+I am an architectural module: a named set of Famix entities (my member entities), between which constraints are stated.
 
-I have:
-- a #name
-- a #model -- (a collection of Moose entitites) on which I apply
+## Collaborators & Context
+- `DCLCannotConstraint`, `DCLCanOnlyConstraint`, `DCLOnlyCanConstraint`, `DCLMustConstraint`: the constraints I start (`#cannot`, `#canOnly`, `#onlyCan`, `#must`), with me as their module A; the constraint then names the dependency (`reference:`, `inherit:`, `invoke:`...) and module B.
+- My `#model`: the Moose entities among which my members are taken (a MooseModel or a group of entities); `#mooseModel` is the model they belong to.
+- My subclasses tell how members are found (`#privateComputeMembers`): given explicitly (`DCLModuleExplicit`), or matched by a regular expression on their name (`DCLModuleOnName`) or mooseName (`DCLModuleOnMooseName`).
 
-I can also be converted to a Famix tag in my #model (#asTag)
+## Assumptions & Invariants
+- Members are taken as they are: a constraint checks the dependencies of each member itself and tests whether a dependency's target is itself a member. A package or class does not stand for the entities it contains: to check the code of a package, its classes and methods must be members too.
+- Until I am fully specified (`#isFullySpecified`: a model, and what my subclass needs), I have no member.
+- Members are computed once, on first use; changing the model (`#model:`) forgets them.
+- `#outgoingDependencies:for:` and `#incomingDependencies:for:` cache Moose queries per entity; the constraints do not use them.
+
+## Main API
+- `#name:`, `#model:`, `#memberEntities`.
+- `#cannot`, `#canOnly`, `#onlyCan`, `#must`: start a constraint, e.g. `(moduleA cannot reference: moduleB) check`.
+- `#asTag`: tag my members in the Moose model with a tag of my name.
+
 "
 Class {
 	#name : 'DCLAbstractModule',
