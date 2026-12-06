@@ -7,46 +7,35 @@ Class {
 }
 
 { #category : 'tests' }
-DCLViolationsTypeTest >> runInCriticTree: aConstraint [
-
-	| root |
-	root := FamixCBRootContext new
-		        contextFilter: [ :c | c ];
-		        yourself.
-	root addChild: aConstraint.
-	root runDownTree: mooseModel entities withCallback: [ ].
-
-	^ aConstraint violations
-]
-
-{ #category : 'tests' }
-DCLViolationsTypeTest >> testConstraintViolationSeverity [
+DCLViolationsTypeTest >> testViolationKnowsItsConstraintAndAssociation [
 
 	| constraint |
 	constraint := p3 cannot invoke: p2p5.
 
-	self assert: constraint severity equals: FamixCBErrorSeverity
+	self assert:
+		(constraint check allSatisfy: [ :violation | violation constraint == constraint and: [ violation violatingEntity isInvocation ] ])
 ]
 
 { #category : 'tests' }
-DCLViolationsTypeTest >> testRunInCriticTreeEqualsCheck [
-
-	| constraint |
-	constraint := p3 cannot invoke: p2p5.
-
-	self assert: (self runInCriticTree: constraint) size equals: constraint check size
-]
-
-{ #category : 'tests' }
-DCLViolationsTypeTest >> testViolationsAreFamixCBViolation [
+DCLViolationsTypeTest >> testViolationsAreDCLViolations [
+	"m1p3c6Mtd2 -> m2p5c11InstCreation1
+	 m1p3c6Mtd1 -> m1p2c3Mtd3"
 
 	| violations constraint |
 	constraint := p3 cannot invoke: p2p5.
 	violations := constraint check.
 
-	"m1p3c6Mtd2 -> m2p5c11InstCreation1
-	 m1p3c6Mtd1 -> m1p2c3Mtd3"
 	self assert: violations size equals: 2.
-	self assert: (violations allSatisfy: [ :violation | violation class = FamixCBViolation ]).
-	
+	self assert: (violations allSatisfy: [ :violation | violation class = DCLViolation ])
+]
+
+{ #category : 'tests' }
+DCLViolationsTypeTest >> testViolationsAreThoseOfTheLastCheck [
+
+	| constraint |
+	constraint := p3 cannot invoke: p2p5.
+	constraint check.
+
+	self assert: constraint check size equals: 2.
+	self assert: constraint violations size equals: 2
 ]

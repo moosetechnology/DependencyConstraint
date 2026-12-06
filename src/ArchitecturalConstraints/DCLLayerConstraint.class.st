@@ -3,7 +3,7 @@ I am an architectural rule on layers: an ordered list of modules (DCLModule), to
 
 ## Collaborators & Context
 - My layers: DCL modules (`DCLAbstractModule`); my top layer is also my module A, which gives the model of the associations.
-- `FamixCBViolation`: one per forbidden dependency, answered by `#check`.
+- `DCLViolation`: one per forbidden dependency, answered by `#check`.
 
 ## Assumptions & Invariants
 - Dependencies within a layer, or to entities in no layer, are not constrained.
@@ -57,7 +57,7 @@ DCLLayerConstraint >> check [
 			layer memberEntities do: [ :entity |
 					(self allAssociationsOn: entity forFMProperties: fmProperties) do: [ :association |
 							(forbidden anySatisfy: [ :each | self result: association target belongsTo: each ]) ifTrue: [
-								self addViolation: (FamixCBViolation new violatingEntity: association) ] ] ] ].
+								self addViolation: (self violationOf: association) ] ] ] ].
 	^ self violations
 ]
 
