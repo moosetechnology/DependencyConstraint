@@ -1,24 +1,31 @@
 "
-I represent an architectural rule between two architectural modules (DCLModule).
+I represent an architectural rule between two architectural modules (DCL modules): what module A may, may not or must depend on in module B.
 
-Rule can be verified by #check that will return a list of violations if any
+## Collaborators & Context
+- `DCLAbstractModule` subclasses: module A (`#moduleA`, whose model gives the Famix associations) and module B (`#moduleB`).
+- The kind of dependency, set by the DSL: `#access:`, `#invoke:`, `#reference:`, `#inherit:`, `#depend:` (any dependency), or a Famix association trait (`#metaAssociation:opposite:`).
+- `DCLViolation`: one per association that breaks the rule, made by `#violationOf:`.
+- Subclasses: `DCLCannotConstraint`, `DCLCanOnlyConstraint`, `DCLOnlyCanConstraint`, `DCLMustConstraint`, `DCLLayerConstraint`. They say which module is checked (`#moduleToCheck`), which side of the associations (`#fmProperties`) and what a violation is (`#isViolation:`).
 
-dependencies between modules can be:
-- #access:
-- #invoke:
-- #reference:
-- #inherit:
-- #depend: (any dependency)
-- #association:to: (specified with a Famix dependency)
+## Assumptions & Invariants
+- `#violations` holds the result of the last `#check` only: each check starts from no violation.
+- I know nothing of MooseIDE: a tool that wants to show my violations wraps me.
+
+## Main API
+- `(moduleA cannot invoke: moduleB) check`: the violations.
+- `#description:`, `#name:`: how the rule reads in reports (the name defaults to the description).
+- `#isFullySpecified`.
 "
 Class {
 	#name : 'DCLAbstractConstraint',
-	#superclass : 'FamixCBCondition',
+	#superclass : 'Object',
 	#instVars : [
 		'moduleB',
 		'moduleA',
 		'associations',
-		'description'
+		'description',
+		'name',
+		'violations'
 	],
 	#category : 'ArchitecturalConstraints-Constraints',
 	#package : 'ArchitecturalConstraints',
@@ -29,6 +36,12 @@ Class {
 DCLAbstractConstraint >> access: aDCLModule [
 
 	self metaAssociation: FamixTAccess opposite: aDCLModule
+]
+
+{ #category : 'running' }
+DCLAbstractConstraint >> addViolation: aViolation [
+
+	violations add: aViolation
 ]
 
 { #category : 'checking' }
@@ -121,11 +134,10 @@ DCLAbstractConstraint >> inherit: aDCLModule [
 ]
 
 { #category : 'initialization' }
-DCLAbstractConstraint >> initialize [ 
+DCLAbstractConstraint >> initialize [
 
 	super initialize.
-
-	MiApplication current registerProducer: self for: FamixCBViolation.
+	violations := OrderedCollection new
 ]
 
 { #category : 'DSL' }
@@ -195,10 +207,22 @@ DCLAbstractConstraint >> name [
 	^ name ifNil: [ self description ]
 ]
 
+{ #category : 'accessing' }
+DCLAbstractConstraint >> name: aString [
+
+	name := aString
+]
+
 { #category : 'DSL' }
 DCLAbstractConstraint >> reference: aDCLModule [
 
 	self metaAssociation: FamixTReference opposite: aDCLModule
+]
+
+{ #category : 'running' }
+DCLAbstractConstraint >> removeAllViolations [
+
+	violations removeAll
 ]
 
 { #category : 'checking' }
@@ -222,14 +246,8 @@ DCLAbstractConstraint >> runOn: aCollection [
 	(aCollection select: [ :e | members includes: e ]) do: [ :entity |
 			(self allAssociationsOn: entity forFMProperties: fmProperties) do: [ :assoc |
 				(self isViolation: assoc) ifTrue: [ 
-					self addViolation: (FamixCBViolation new violatingEntity: assoc) 
+					self addViolation: (self violationOf: assoc) 
 					] ] ]
-]
-
-{ #category : 'accessing' }
-DCLAbstractConstraint >> severity [
-
-	^ severity ifNil: [ FamixCBErrorSeverity ]
 ]
 
 { #category : 'accessing' }
@@ -247,4 +265,18 @@ DCLAbstractConstraint >> targetFmProperties [
 
 	^ associations collect: [ :asso |
 		  (moduleA model metamodel fmTypeOf: asso) allProperties detect: #isTarget ]
+]
+
+{ #category : 'running' }
+DCLAbstractConstraint >> violationOf: anAssociation [
+	"A violation of mine by anAssociation"
+
+	^ DCLViolation constraint: self violatingEntity: anAssociation
+]
+
+{ #category : 'accessing' }
+DCLAbstractConstraint >> violations [
+	"The violations found by the last check (#check), DCLViolations"
+
+	^ violations
 ]
