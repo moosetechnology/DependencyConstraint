@@ -59,6 +59,34 @@ DCLModuleExplicitTest >> testMemberGetModel [
 ]
 
 { #category : 'tests' }
+DCLModuleExplicitTest >> testModuleFromBaseMinus [
+	| all first last module |
+	all := DCLModuleExplicit new name: 'all'; memberEntities: mooseModel allModelClasses; yourself.
+	first := DCLModuleExplicit new name: 'first'; memberEntities: { mooseModel allModelClasses first }; yourself.
+	last := DCLModuleExplicit new name: 'last'; memberEntities: { mooseModel allModelClasses last }; yourself.
+
+	module := DCLModuleExplicit fromBase: all minus: { first. last }.
+
+	self assert: module memberEntities size equals: 9.
+	self deny: (module memberEntities includes: mooseModel allModelClasses first).
+	self deny: (module memberEntities includes: mooseModel allModelClasses last).
+	self assert: module name equals: 'all (altered)'.
+	self assert: module model equals: mooseModel.
+	self assert: (all memberEntities size) equals: 11
+]
+
+{ #category : 'tests' }
+DCLModuleExplicitTest >> testModuleFromBaseMinusOutsideMembers [
+	| first last module |
+	first := DCLModuleExplicit new name: 'first'; memberEntities: { mooseModel allModelClasses first }; yourself.
+	last := DCLModuleExplicit new name: 'last'; memberEntities: { mooseModel allModelClasses last }; yourself.
+
+	module := DCLModuleExplicit fromBase: first minus: { last }.
+
+	self assertCollection: module memberEntities hasSameElements: { mooseModel allModelClasses first }
+]
+
+{ #category : 'tests' }
 DCLModuleExplicitTest >> testNoMemberEntities [
 	| module |
 	module := DCLModuleExplicit new
