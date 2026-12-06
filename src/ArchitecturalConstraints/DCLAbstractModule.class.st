@@ -74,6 +74,12 @@ DCLAbstractModule >> initialize [
 ]
 
 { #category : 'testing' }
+DCLAbstractModule >> isEmpty [
+
+	^memberEntities isEmpty 
+]
+
+{ #category : 'testing' }
 DCLAbstractModule >> isFullySpecified [
 	^self model isCollection
 ]
