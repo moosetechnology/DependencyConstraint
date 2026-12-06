@@ -11,6 +11,7 @@ I am a module whose member entities are given as a collection (`#memberEntities:
 
 ## Main API
 - `DCLModuleExplicit new name: 'UI'; memberEntities: aCollectionOfEntities; yourself`
+- `DCLModuleExplicit fromBase: aModule minus: aCollectionOfModules`: the members of aModule but those of the other modules, named '<name of aModule> (altered)'
 
 "
 Class {
@@ -20,6 +21,21 @@ Class {
 	#package : 'ArchitecturalConstraints',
 	#tag : 'Modules'
 }
+
+{ #category : 'instance creation' }
+DCLModuleExplicit class >> fromBase: baseModule minus: aCollectionOfModules [
+	"A module with the member entities of baseModule but those of the modules of aCollectionOfModules, named '<name of baseModule> (altered)' and on its model. baseModule is not changed"
+
+	| entities |
+	entities := IdentitySet withAll: baseModule memberEntities.
+	aCollectionOfModules do: [ :each | entities removeAllFoundIn: each memberEntities ].
+
+	^ self new
+		  name: (baseModule name , ' (altered)');
+		  model: baseModule model;
+		  memberEntities: entities;
+		  yourself
+]
 
 { #category : 'testing' }
 DCLModuleExplicit >> isFullySpecified [

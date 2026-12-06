@@ -45,6 +45,7 @@ Possible "modules" are:
 
 The last two are subclasses of `DCLModuleOnRegexp`, which also accepts a second regexp with `exclude:`: the entities it matches are removed from the module.
 There is no module on package names: to make one, select the entities of the packages and give them to a `DCLModuleExplicit`.
+`DCLModuleExplicit fromBase: aModule minus: aCollectionOfModules` makes a module of the members of `aModule` but those of the other modules, named `'<name of aModule> (altered)'`.
 
 Possible constraints are:
 - `moduleA cannot <a-dependence> moduleB` -- moduleA cannot depend on moduleB
