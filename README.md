@@ -36,7 +36,7 @@ violations := constraint check.
 ```
 This returns the violations of the constraint (`DCLViolation`), one per dependency that violates it: `violatingEntity` answers that dependency (a Famix association), and `constraint` the constraint it violates.
 
-DCL depends only on Famix and FamixTagging. MooseIDE uses it for its architecture tests and to run DCL constraints in its critic browser.
+DCL uses Famix and FamixTagging but its baseline does not load them: load it in a Moose image, which already has them. MooseIDE uses it for its architecture tests and to run DCL constraints in its critic browser.
 
 ## Dependency Constraint Language
 
